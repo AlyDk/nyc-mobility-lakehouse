@@ -23,3 +23,8 @@ sources:
         description: SAP billing document headers (synthetic extract)
       - name: sap_vbrp
         description: SAP billing document items (synthetic extract)
+  - name: ops
+    database: nyc_mobility
+    schema: ops
+    tables:
+      - name: ingest_manifest
