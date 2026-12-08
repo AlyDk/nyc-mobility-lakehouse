@@ -1,0 +1,42 @@
+table 'Time Calc'
+
+	/// Time intelligence applied to any measure: current, prior year, change and year to date.
+	calculationGroup
+		precedence: 10
+
+		calculationItem Current = SELECTEDMEASURE ()
+
+		/// Same period last year.
+		calculationItem PY = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+
+		/// Change versus same period last year.
+		calculationItem YoY =
+				VAR _cur = SELECTEDMEASURE ()
+				VAR _py = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+				RETURN IF ( NOT ISBLANK ( _py ), _cur - _py )
+
+		/// Relative change versus same period last year.
+		calculationItem 'YoY %' =
+				VAR _cur = SELECTEDMEASURE ()
+				VAR _py = CALCULATE ( SELECTEDMEASURE (), SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+				RETURN DIVIDE ( _cur - _py, _py )
+
+			formatStringDefinition = "0.0%"
+
+		/// Year to date.
+		calculationItem YTD = CALCULATE ( SELECTEDMEASURE (), DATESYTD ( dim_date[date_day] ) )
+
+	column 'Time Calc'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+	column Ordinal
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+	partition 'Partition_Time Calc' = calculationGroup
+

@@ -1,0 +1,56 @@
+table dim_zone
+	lineageTag: bc72cc42-b6aa-4f44-b872-fb8996e88af5
+
+	column zone_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 9c302a95-7d2e-43f7-bde4-7b74e5c3f0dd
+		summarizeBy: none
+		sourceColumn: zone_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column borough
+		dataType: string
+		lineageTag: 1096b5a8-31ee-4840-85cc-a439f18fda64
+		summarizeBy: none
+		sourceColumn: borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column zone
+		dataType: string
+		lineageTag: 0fcf8ef9-e7b4-4e80-b7f3-2795d03fae39
+		summarizeBy: none
+		sourceColumn: zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_zone
+		dataType: string
+		lineageTag: dfb5d641-3d42-441a-8971-df580c6c2eeb
+		summarizeBy: none
+		sourceColumn: service_zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_airport
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 458462b0-a31d-4ed4-88eb-04dc20afa0ef
+		summarizeBy: none
+		sourceColumn: is_airport
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_zone = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-23a9a835-4f0d.cloud.databricks.com", "/sql/1.0/warehouses/4f22b18ddd276212", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "nyc_mobility", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "dim_zone", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

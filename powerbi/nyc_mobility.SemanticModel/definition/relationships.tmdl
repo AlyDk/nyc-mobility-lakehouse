@@ -1,0 +1,24 @@
+relationship agg_trips_zone_hour_payment_type_key__dim_payment_type
+	fromColumn: agg_trips_zone_hour.payment_type_key
+	toColumn: dim_payment_type.payment_type_key
+
+relationship fct_billing_items_customer_key__dim_customer
+	fromColumn: fct_billing_items.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship fct_billing_items_material_code__dim_material
+	fromColumn: fct_billing_items.material_code
+	toColumn: dim_material.material_code
+
+relationship agg_trips_zone_hour_pickup_date_key__dim_date
+	fromColumn: agg_trips_zone_hour.pickup_date_key
+	toColumn: dim_date.date_key
+
+relationship agg_trips_zone_hour_pu_zone_key__dim_zone
+	fromColumn: agg_trips_zone_hour.pu_zone_key
+	toColumn: dim_zone.zone_key
+
+relationship fct_billing_items_billing_date_key__dim_date
+	fromColumn: fct_billing_items.billing_date_key
+	toColumn: dim_date.date_key
+

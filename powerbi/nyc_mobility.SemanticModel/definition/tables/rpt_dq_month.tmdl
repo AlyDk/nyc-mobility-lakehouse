@@ -1,0 +1,68 @@
+table rpt_dq_month
+	lineageTag: adfcc779-0b25-4264-8312-21a7d75641d2
+
+	column year_month
+		dataType: string
+		lineageTag: 8443d49f-1e0f-40a3-ab32-a6b90d374895
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column service
+		dataType: string
+		lineageTag: 3719813d-4028-469e-a1d9-56a6e280c9d8
+		summarizeBy: none
+		sourceColumn: service
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_total
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e76b974-0ac4-497d-9335-d3e3116b90e1
+		summarizeBy: sum
+		sourceColumn: rows_total
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_valid
+		dataType: int64
+		formatString: 0
+		lineageTag: 8121ca5b-fda1-4883-998c-486f6333869e
+		summarizeBy: sum
+		sourceColumn: rows_valid
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_invalid
+		dataType: int64
+		formatString: 0
+		lineageTag: 7bca432b-3d54-47b5-bbfa-f8894f210aad
+		summarizeBy: sum
+		sourceColumn: rows_invalid
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_flex_fare
+		dataType: int64
+		formatString: 0
+		lineageTag: cd84b37a-9c75-4189-abd1-1f434229ee3f
+		summarizeBy: sum
+		sourceColumn: rows_flex_fare
+
+		annotation SummarizationSetBy = Automatic
+
+	partition rpt_dq_month = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-23a9a835-4f0d.cloud.databricks.com", "/sql/1.0/warehouses/4f22b18ddd276212", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "nyc_mobility", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "rpt_dq_month", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+

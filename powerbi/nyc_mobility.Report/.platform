@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "nyc_mobility"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a53b41c6-9393-462d-80ea-1f9d75069b11"
+  }
+}

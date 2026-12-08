@@ -1,0 +1,195 @@
+/// Home table for all report measures, grouped in display folders.
+table _Measures
+	lineageTag: 0dd2249a-68fd-4afa-a9d8-7387cb0d0b71
+
+	/// Valid yellow and green taxi trips.
+	measure Trips = SUM ( agg_trips_zone_hour[trips] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 34c2b95c-6ff6-436c-8e8e-e8d0103767bb
+
+	/// Driver-reported passengers. Flex Fare trips report no passengers.
+	measure Passengers = SUM ( agg_trips_zone_hour[passengers] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: d76b8cae-3890-4968-886d-d1920df5eafa
+
+	/// Average trips per calendar day in the selected period.
+	measure 'Trips per Day' = DIVIDE ( [Trips], COUNTROWS ( dim_date ) )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 11608696-59b3-45f6-adc1-0b41ed19838d
+
+	/// Total amount charged to passengers (fare, surcharges, tolls, card tips; excludes cash tips).
+	measure Revenue = SUM ( agg_trips_zone_hour[total_amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Revenue
+		lineageTag: 7a0886d6-eddd-42cd-b5dd-ec7c0513abb2
+
+	/// Metered or upfront fare before surcharges and tips.
+	measure Fare = SUM ( agg_trips_zone_hour[fare_amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Revenue
+		lineageTag: d0a0ae30-7887-4415-94c6-01615c24b8c7
+
+	/// Card tips. Cash tips are not recorded by TLC.
+	measure Tips = SUM ( agg_trips_zone_hour[tip_amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2 Revenue
+		lineageTag: 24c28dc2-729f-4f99-9c05-58ed5c300e86
+
+	/// Average total amount per valid trip.
+	measure 'Revenue per Trip' = DIVIDE ( [Revenue], [Trips] )
+		formatString: \$#,0.00
+		displayFolder: 2 Revenue
+		lineageTag: 250e626c-418c-40b5-8fb2-df32508346ac
+
+	/// Card tips as a share of fare.
+	measure 'Tip % of Fare' = DIVIDE ( [Tips], [Fare] )
+		formatString: 0.0%
+		displayFolder: 2 Revenue
+		lineageTag: a319f608-ca50-4f0d-8543-4da458a10a28
+
+	/// Total trip distance in miles.
+	measure 'Distance (mi)' = SUM ( agg_trips_zone_hour[distance_mi] )
+		formatString: #,0
+		displayFolder: 3 Operations
+		lineageTag: 548069bc-9068-4747-8914-72a18943bc43
+
+	/// Hours with a passenger on board (pickup to drop-off).
+	measure 'Driving Hours' = DIVIDE ( SUM ( agg_trips_zone_hour[duration_min] ), 60 )
+		formatString: #,0
+		displayFolder: 3 Operations
+		lineageTag: 4bcb5c77-07fd-4c04-bb5d-db6b023dc563
+
+	/// Average minutes per trip.
+	measure 'Avg Trip Duration (min)' = DIVIDE ( SUM ( agg_trips_zone_hour[duration_min] ), [Trips] )
+		formatString: 0.0
+		displayFolder: 3 Operations
+		lineageTag: 5a5e2ba1-6d35-47ba-8298-867c2d01ccdb
+
+	/// Average miles per trip.
+	measure 'Avg Trip Distance (mi)' = DIVIDE ( [Distance (mi)], [Trips] )
+		formatString: 0.00
+		displayFolder: 3 Operations
+		lineageTag: 13924ba1-ad7f-4bc2-aa6f-a16efac3a8f1
+
+	/// Revenue earned per hour with a passenger on board.
+	measure 'Revenue per Driving Hour' = DIVIDE ( [Revenue], [Driving Hours] )
+		formatString: \$#,0.00
+		displayFolder: 3 Operations
+		lineageTag: 0c8ccb10-a142-4f4d-acf8-bb2d691fc143
+
+	/// Average speed with a passenger on board; a congestion indicator.
+	measure 'Avg Speed (mph)' = DIVIDE ( [Distance (mi)], [Driving Hours] )
+		formatString: 0.0
+		displayFolder: 3 Operations
+		lineageTag: 5e4a9840-31dd-4e1c-98ab-0f80d37cff76
+
+	/// Trips to or from JFK, LaGuardia or Newark (zone or airport rate code).
+	measure 'Airport Trips' = CALCULATE ( [Trips], agg_trips_zone_hour[is_airport_trip] = TRUE () )
+		formatString: #,0
+		displayFolder: 4 Mix
+		lineageTag: 2ecf2f73-24dc-4f93-b52c-c7671e70ca9c
+
+	/// Share of trips touching an airport.
+	measure 'Airport Share' = DIVIDE ( [Airport Trips], [Trips] )
+		formatString: 0.0%
+		displayFolder: 4 Mix
+		lineageTag: e86d7329-0c6a-45a2-8093-8a673ee601fd
+
+	/// App-booked trips with an upfront price (TLC payment type 0).
+	measure 'Flex Fare Trips' = CALCULATE ( [Trips], agg_trips_zone_hour[is_flex_fare] = TRUE () )
+		formatString: #,0
+		displayFolder: 4 Mix
+		lineageTag: c5ca63a5-8724-4cf6-bc94-8bee4388a8f6
+
+	/// Share of trips sold as Flex Fare.
+	measure 'Flex Fare Share' = DIVIDE ( [Flex Fare Trips], [Trips] )
+		formatString: 0.0%
+		displayFolder: 4 Mix
+		lineageTag: 46029b7c-9d9c-47a2-a5ec-70681a221b78
+
+	/// Corporate account invoices from the SAP SD extract (synthetic).
+	measure 'Billed Revenue' = SUM ( fct_billing_items[net_amount] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 5 Corporate billing
+		lineageTag: 7f0ef217-5f8f-4d43-a923-2110c3a19d29
+
+	/// Trips invoiced to corporate accounts.
+	measure 'Billed Trips' = SUM ( fct_billing_items[billed_trips] )
+		formatString: #,0
+		displayFolder: 5 Corporate billing
+		lineageTag: fa89fd01-6ea8-45bf-9935-d8c2edd0160f
+
+	/// SAP billing documents (VBRK).
+	measure Invoices = DISTINCTCOUNT ( fct_billing_items[billing_doc] )
+		formatString: #,0
+		displayFolder: 5 Corporate billing
+		lineageTag: 8a911c67-723c-44b5-a3e5-3ad76b35d913
+
+	/// Corporate billed revenue as a share of total trip revenue in the same period.
+	measure 'Corporate Share of Revenue' = DIVIDE ( [Billed Revenue], [Revenue] )
+		formatString: 0.0%
+		displayFolder: 5 Corporate billing
+		lineageTag: cead1dd4-5189-46f7-b703-425621c278a4
+
+	/// Trips in Silver after de-duplication, valid and invalid.
+	measure 'Rows Loaded' = SUM ( rpt_dq_month[rows_total] )
+		formatString: #,0
+		displayFolder: 6 Data quality
+		lineageTag: f2124d3f-2029-49bd-bcf4-5fa23e8b216d
+
+	/// Trips passing all blocking rules; these feed every other page.
+	measure 'Rows Valid' = SUM ( rpt_dq_month[rows_valid] )
+		formatString: #,0
+		displayFolder: 6 Data quality
+		lineageTag: bee683f8-157d-4249-a5a2-3eeb5aef5445
+
+	/// Trips failing at least one blocking rule. Kept in Silver, excluded from Gold.
+	measure 'Rows Excluded' = SUM ( rpt_dq_month[rows_invalid] )
+		formatString: #,0
+		displayFolder: 6 Data quality
+		lineageTag: f3712ab3-eccd-4ab5-a020-220d501264a9
+
+	/// Share of loaded trips that pass all blocking rules.
+	measure 'Valid %' = DIVIDE ( [Rows Valid], [Rows Loaded] )
+		formatString: 0.00%
+		displayFolder: 6 Data quality
+		lineageTag: 232f80bd-1dfe-4193-a229-c1fddce8e9af
+
+	/// Rule hits. A trip can trigger several rules.
+	measure 'Rows Flagged' = SUM ( rpt_dq_flags_month[rows_flagged] )
+		formatString: #,0
+		displayFolder: 6 Data quality
+		lineageTag: 9b710197-fc6a-425b-b6d6-418a8c05af37
+
+	/// Most recent Bronze load (UTC).
+	measure 'Last Load' = MAX ( rpt_ingest_freshness[ingested_at] )
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: 7 Freshness
+		lineageTag: 7372da32-c302-4545-aa10-b843be8921b1
+
+	/// Service-month files loaded (latest run per month).
+	measure 'Months Loaded' = COUNTROWS ( rpt_ingest_freshness )
+		formatString: #,0
+		displayFolder: 7 Freshness
+		lineageTag: 476479c4-59ad-49d8-9043-09d5b915e12a
+
+	/// Months whose source and written row counts match.
+	measure 'Months OK' = CALCULATE ( COUNTROWS ( rpt_ingest_freshness ), rpt_ingest_freshness[status] = "OK" )
+		formatString: #,0
+		displayFolder: 7 Freshness
+		lineageTag: dcd5fc38-9e81-4eb5-ae34-743c8d665ffa
+
+	column placeholder
+		dataType: string
+		isHidden
+		summarizeBy: none
+		isDataTypeInferred
+		sourceColumn: [placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("placeholder", BLANK())
+

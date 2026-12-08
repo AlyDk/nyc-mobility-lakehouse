@@ -1,0 +1,150 @@
+table agg_trips_zone_hour
+	lineageTag: 792826e2-d546-4bf3-b2b0-2591532e8010
+
+	column pickup_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: aeb28672-6576-4265-ab13-1996fc108099
+		summarizeBy: none
+		sourceColumn: pickup_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column pickup_hour
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c3c88f7-e784-42ea-b222-82d968b3176e
+		summarizeBy: none
+		sourceColumn: pickup_hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column service
+		dataType: string
+		lineageTag: 2b1aa60e-4ada-493e-8d25-321f20f6e6b8
+		summarizeBy: none
+		sourceColumn: service
+
+		annotation SummarizationSetBy = Automatic
+
+	column pu_zone_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cbfd2efd-f25b-4494-86e4-6cdcee57194e
+		summarizeBy: none
+		sourceColumn: pu_zone_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_type_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 93bdc5bc-4023-4aa8-97ee-cef69f3c426a
+		summarizeBy: none
+		sourceColumn: payment_type_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_airport_trip
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c3ccc9c5-2710-4ba2-a188-06c23d43c7e8
+		summarizeBy: none
+		sourceColumn: is_airport_trip
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_flex_fare
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a2681b1c-55e3-48e7-86e7-ee5a84264ed5
+		summarizeBy: none
+		sourceColumn: is_flex_fare
+
+		annotation SummarizationSetBy = Automatic
+
+	column trips
+		dataType: int64
+		formatString: 0
+		lineageTag: 09d97ed2-b698-4e28-86ee-23574b7c0d27
+		summarizeBy: sum
+		sourceColumn: trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column passengers
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ef520b3-9f3b-45d8-9a54-fc57fa7e00b8
+		summarizeBy: sum
+		sourceColumn: passengers
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_mi
+		dataType: double
+		lineageTag: 4a01a2dc-51d1-441f-ad38-37053c1f23e5
+		summarizeBy: sum
+		sourceColumn: distance_mi
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column duration_min
+		dataType: double
+		lineageTag: 63e2d275-cc87-4f23-a9b2-3af723cba34d
+		summarizeBy: sum
+		sourceColumn: duration_min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fare_amount
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 7575affb-a147-49d8-a76a-35b1c6f07850
+		summarizeBy: sum
+		sourceColumn: fare_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tip_amount
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 3cd5a7e9-6540-4264-a76e-5bcd11574865
+		summarizeBy: sum
+		sourceColumn: tip_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_amount
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: af042287-d8ff-4cf7-ac94-e988da897ec0
+		summarizeBy: sum
+		sourceColumn: total_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition agg_trips_zone_hour = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-23a9a835-4f0d.cloud.databricks.com", "/sql/1.0/warehouses/4f22b18ddd276212", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "nyc_mobility", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "agg_trips_zone_hour", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

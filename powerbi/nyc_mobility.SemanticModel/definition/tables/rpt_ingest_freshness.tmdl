@@ -1,0 +1,77 @@
+table rpt_ingest_freshness
+	lineageTag: 79be4795-2d20-416f-a163-5f8a9c06a894
+
+	column service
+		dataType: string
+		lineageTag: eda20476-d421-42a0-b1f2-c7d13e44dea0
+		summarizeBy: none
+		sourceColumn: service
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: b8211d6a-ef36-4eeb-9d7e-e1798d5276db
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_source
+		dataType: int64
+		formatString: 0
+		lineageTag: b3d7991a-41fe-4d2d-9359-81fb477ca059
+		summarizeBy: sum
+		sourceColumn: rows_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_written
+		dataType: int64
+		formatString: 0
+		lineageTag: 7dbd0dc0-1695-41e4-9f29-fe970bd761bc
+		summarizeBy: sum
+		sourceColumn: rows_written
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 6ca95325-ab80-4f78-a2b0-e6cbf05e795f
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column seconds
+		dataType: double
+		lineageTag: ab2d7860-8620-48c4-96df-4c9c00c4aa7f
+		summarizeBy: sum
+		sourceColumn: seconds
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ingested_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 219428bb-0fc3-44b5-b455-b1c702450faa
+		summarizeBy: none
+		sourceColumn: ingested_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition rpt_ingest_freshness = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-23a9a835-4f0d.cloud.databricks.com", "/sql/1.0/warehouses/4f22b18ddd276212", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "nyc_mobility", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "rpt_ingest_freshness", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+

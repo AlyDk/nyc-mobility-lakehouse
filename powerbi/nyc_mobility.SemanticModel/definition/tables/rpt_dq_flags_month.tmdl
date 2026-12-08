@@ -1,0 +1,47 @@
+table rpt_dq_flags_month
+	lineageTag: 352d9499-5111-4969-b021-ccf569a4e25f
+
+	column year_month
+		dataType: string
+		lineageTag: a7c42dce-7e8f-4e88-af2c-44291e7337fe
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column service
+		dataType: string
+		lineageTag: 1590ec8f-d566-4519-8576-82c3b44bd34d
+		summarizeBy: none
+		sourceColumn: service
+
+		annotation SummarizationSetBy = Automatic
+
+	column flag
+		dataType: string
+		lineageTag: e2221924-b137-4157-8a4e-e85eba9d5b4e
+		summarizeBy: none
+		sourceColumn: flag
+
+		annotation SummarizationSetBy = Automatic
+
+	column rows_flagged
+		dataType: int64
+		formatString: 0
+		lineageTag: 5db1a607-7a5e-4c35-b557-79b365a91e5a
+		summarizeBy: sum
+		sourceColumn: rows_flagged
+
+		annotation SummarizationSetBy = Automatic
+
+	partition rpt_dq_flags_month = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-23a9a835-4f0d.cloud.databricks.com", "/sql/1.0/warehouses/4f22b18ddd276212", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "nyc_mobility", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "rpt_dq_flags_month", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

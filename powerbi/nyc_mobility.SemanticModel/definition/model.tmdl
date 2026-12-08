@@ -1,0 +1,31 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["agg_trips_zone_hour","dim_customer","dim_date","dim_material","dim_payment_type","dim_zone","fct_billing_items","rpt_dq_flags_month","rpt_dq_month","rpt_ingest_freshness"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table agg_trips_zone_hour
+ref table dim_customer
+ref table dim_date
+ref table dim_material
+ref table dim_payment_type
+ref table dim_zone
+ref table fct_billing_items
+ref table rpt_dq_flags_month
+ref table rpt_dq_month
+ref table rpt_ingest_freshness
+ref table _Measures
+ref table 'Time Calc'
+
+ref cultureInfo en-US
+

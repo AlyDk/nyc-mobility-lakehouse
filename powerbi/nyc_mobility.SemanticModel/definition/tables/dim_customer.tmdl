@@ -1,0 +1,63 @@
+table dim_customer
+	lineageTag: 62e358a4-6b27-4c52-9f17-185953e168b2
+
+	column customer_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 3fc9b0a8-f2e2-4683-9ce7-4dd94f4fd176
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column sap_customer_number
+		dataType: string
+		lineageTag: 61589754-235e-41ac-9bb4-30f0e69d0895
+		summarizeBy: none
+		sourceColumn: sap_customer_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_name
+		dataType: string
+		lineageTag: 1945bedd-ec6b-44f2-ad01-1badf9385dd2
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 5550a04c-98ac-4faa-8974-e30aedd28f0f
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: ed896b3e-5b50-4920-9779-8bf05ddbfa09
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_group
+		dataType: string
+		lineageTag: 5ab81a80-c6a0-4d86-af0c-3de7baa33df0
+		summarizeBy: none
+		sourceColumn: account_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-23a9a835-4f0d.cloud.databricks.com", "/sql/1.0/warehouses/4f22b18ddd276212", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "nyc_mobility", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "dim_customer", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

@@ -1,0 +1,31 @@
+table dim_payment_type
+	lineageTag: 315ce73a-c976-46f1-bd0d-65ecc5d39db3
+
+	column payment_type_key
+		dataType: int64
+		formatString: 0
+		lineageTag: bd20b3e4-af88-40d1-a157-3ecfe6a092b9
+		summarizeBy: none
+		sourceColumn: payment_type_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_desc
+		dataType: string
+		lineageTag: 46100d4b-08c5-4198-b872-65c776bbf87e
+		summarizeBy: none
+		sourceColumn: payment_desc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_payment_type = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-23a9a835-4f0d.cloud.databricks.com", "/sql/1.0/warehouses/4f22b18ddd276212", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "nyc_mobility", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "dim_payment_type", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+

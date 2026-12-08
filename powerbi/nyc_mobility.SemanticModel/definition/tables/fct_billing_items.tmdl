@@ -1,0 +1,115 @@
+table fct_billing_items
+	lineageTag: 8f770752-ef57-43b8-a191-2e0ac0fd6959
+
+	column billing_item_id
+		dataType: string
+		lineageTag: b585a5ab-b498-454a-a894-e43e1a6fd657
+		summarizeBy: none
+		sourceColumn: billing_item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column billing_doc
+		dataType: int64
+		formatString: 0
+		lineageTag: af0ef79c-d9a3-41e3-bc1c-430bb961a17b
+		summarizeBy: sum
+		sourceColumn: billing_doc
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_no
+		dataType: int64
+		formatString: 0
+		lineageTag: e4078543-5d2b-4bc7-ac1c-a7d239627413
+		summarizeBy: sum
+		sourceColumn: item_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8d0934b5-4cbf-4dc1-a18e-00d72180ce55
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column material_code
+		dataType: string
+		isHidden
+		lineageTag: 88eb6d3f-5b9e-4f3f-8ec2-00b141757b2c
+		summarizeBy: none
+		sourceColumn: material_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column billing_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4d4513fa-402e-4866-b312-265348d86214
+		summarizeBy: none
+		sourceColumn: billing_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column billed_trips
+		dataType: int64
+		formatString: 0
+		lineageTag: b5abc936-6818-4de5-9162-11ef6f020293
+		summarizeBy: sum
+		sourceColumn: billed_trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column net_amount
+		dataType: decimal
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 30907212-8a2f-480c-9d2c-f8ff3ce9ad04
+		summarizeBy: sum
+		sourceColumn: net_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column currency
+		dataType: string
+		lineageTag: 60b01488-3669-47a1-bc3a-1fa02094ceba
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column company_code
+		dataType: string
+		lineageTag: 370010f2-73ac-4e2b-8adb-62dfa6e266b5
+		summarizeBy: none
+		sourceColumn: company_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column billing_type
+		dataType: string
+		lineageTag: 52f4318e-d41f-47be-891b-71fff44fa882
+		summarizeBy: none
+		sourceColumn: billing_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fct_billing_items = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-23a9a835-4f0d.cloud.databricks.com", "/sql/1.0/warehouses/4f22b18ddd276212", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "nyc_mobility", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "fct_billing_items", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
+	annotation PBI_ResultType = Table
+

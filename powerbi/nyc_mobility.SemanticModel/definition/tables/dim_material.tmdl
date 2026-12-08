@@ -1,0 +1,54 @@
+table dim_material
+	lineageTag: 2cc732ca-bafe-4450-9ea9-8230950810c7
+
+	column material_code
+		dataType: string
+		lineageTag: 921d2906-13e3-4528-84a3-a09d79a00870
+		summarizeBy: none
+		sourceColumn: material_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column material_desc
+		dataType: string
+		lineageTag: f8c1c1e6-51d0-4235-90bf-b592eba045e0
+		summarizeBy: none
+		sourceColumn: material_desc
+
+		annotation SummarizationSetBy = Automatic
+
+	column material_type
+		dataType: string
+		lineageTag: 190e50c3-e4b5-400a-a23d-dfb7cf3c62b5
+		summarizeBy: none
+		sourceColumn: material_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column material_group
+		dataType: string
+		lineageTag: 6ec774ce-cb0a-4781-a0c8-49e0b4393200
+		summarizeBy: none
+		sourceColumn: material_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column base_unit
+		dataType: string
+		lineageTag: 314e4370-ef0e-4cc0-bfac-dcb19f351442
+		summarizeBy: none
+		sourceColumn: base_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_material = m
+		mode: import
+		source =
+				let
+				  Source = DatabricksMultiCloud.Catalogs("dbc-23a9a835-4f0d.cloud.databricks.com", "/sql/1.0/warehouses/4f22b18ddd276212", [Catalog = null, Database = null, QueryTags = null, EnableAutomaticProxyDiscovery = "enabled", Implementation = "2.0", Protocol = null]),
+				  #"Navigation 1" = Source{[Name = "nyc_mobility", Kind = "Database"]}[Data],
+				  #"Navigation 2" = #"Navigation 1"{[Name = "gold", Kind = "Schema"]}[Data],
+				  #"Navigation 3" = #"Navigation 2"{[Name = "dim_material", Kind = "Table"]}[Data]
+				in
+				  #"Navigation 3"
+
