@@ -182,11 +182,169 @@ table _Measures
 		displayFolder: 7 Freshness
 		lineageTag: dcd5fc38-9e81-4eb5-ae34-743c8d665ffa
 
-	column placeholder
-		dataType: string
+	/// Trips in the same period last year.
+	measure 'Trips PY' = CALCULATE ( [Trips], SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+		formatString: #,0
+		displayFolder: 8 Prior year
+		lineageTag: 04e565ca-9ad7-45f1-b31a-0389b7664de6
+
+	/// Revenue in the same period last year.
+	measure 'Revenue PY' = CALCULATE ( [Revenue], SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 8 Prior year
+		lineageTag: d809b23c-4900-4d81-9e25-274e871ca393
+
+	/// Revenue per trip in the same period last year.
+	measure 'Revenue per Trip PY' = CALCULATE ( [Revenue per Trip], SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+		formatString: \$#,0.00
+		displayFolder: 8 Prior year
+		lineageTag: 661115fe-a547-4bc8-b1f7-893bcc8cf9ec
+
+	/// Average speed in the same period last year.
+	measure 'Avg Speed PY' = CALCULATE ( [Avg Speed (mph)], SAMEPERIODLASTYEAR ( dim_date[date_day] ) )
+		formatString: 0.0
+		displayFolder: 8 Prior year
+		lineageTag: e1b87e47-5e75-40d8-97d2-3034856e77c1
+
+	/// Tips as a share of fare on credit card trips only, where TLC records the tip.
+	measure 'Card Tip % of Fare' = CALCULATE ( [Tip % of Fare], agg_trips_zone_hour[payment_type_key] = 1 )
+		formatString: 0.0%
+		displayFolder: 2 Revenue
+		lineageTag: 74724efe-f067-4f95-a6f6-77b5830f125a
+
+	/// Share of revenue from trips touching an airport.
+	measure 'Airport Revenue Share' = DIVIDE ( CALCULATE ( [Revenue], agg_trips_zone_hour[is_airport_trip] = TRUE () ), [Revenue] )
+		formatString: 0.0%
+		displayFolder: 4 Mix
+		lineageTag: b9076969-52ca-40d1-8095-5d97419b33b5
+
+	/// Latest year with trips in the current filter context.
+	measure 'Latest Year' = CALCULATE ( MAX ( dim_date[year] ), agg_trips_zone_hour )
+		formatString: 0
 		isHidden
+		displayFolder: 9 Narrative
+		lineageTag: 4194d8b8-9e9c-49b5-899f-f86fa4dd43b9
+
+	/// Dynamic title for the executive trend chart.
+	measure 'Headline Executive' =
+			VAR _y = [Latest Year]
+			VAR _t1 = CALCULATE ( [Trips], dim_date[year] = _y )
+			VAR _t0 = CALCULATE ( [Trips], dim_date[year] = _y - 1 )
+			VAR _r1 = CALCULATE ( [Revenue per Trip], dim_date[year] = _y )
+			VAR _r0 = CALCULATE ( [Revenue per Trip], dim_date[year] = _y - 1 )
+			RETURN
+			    IF (
+			        ISBLANK ( _t0 ),
+			        FORMAT ( _y, "0" ) & ": " & FORMAT ( _t1, "#,0" ) & " trips at " & FORMAT ( _r1, "$0.00" ) & " per trip",
+			        FORMAT ( _y, "0" ) & " vs " & FORMAT ( _y - 1, "0" ) & ": trips " & FORMAT ( DIVIDE ( _t1 - _t0, _t0 ), "+0.0%;-0.0%" ) & ", revenue per trip " & FORMAT ( DIVIDE ( _r1 - _r0, _r0 ), "+0.0%;-0.0%" )
+			    )
+		displayFolder: 9 Narrative
+		lineageTag: 0e83c516-e996-4d39-9d3a-9b3f89c5db8a
+
+	/// Takeaway for the executive page.
+	measure 'So What Executive' = "So what: airports are " & FORMAT ( [Airport Share], "0.0%" ) & " of trips but " & FORMAT ( [Airport Revenue Share], "0.0%" ) & " of revenue. Protect airport supply; Flex Fare is already " & FORMAT ( [Flex Fare Share], "0.0%" ) & " of trips."
+		displayFolder: 9 Narrative
+		lineageTag: cacb1fdd-1781-424d-9d20-adfe4720baf8
+
+	/// Dynamic title for the zone ranking.
+	measure 'Headline Demand' =
+			VAR _zone = MAXX ( TOPN ( 1, VALUES ( dim_zone[zone] ), [Trips] ), dim_zone[zone] )
+			VAR _top10 = DIVIDE ( SUMX ( TOPN ( 10, VALUES ( dim_zone[zone] ), [Trips] ), [Trips] ), [Trips] )
+			RETURN _zone & " is the busiest pickup zone; the top 10 zones carry " & FORMAT ( _top10, "0%" ) & " of trips"
+		displayFolder: 9 Narrative
+		lineageTag: d7a55208-216d-421a-906d-2e80cf778148
+
+	/// Dynamic title for the hour by weekday heatmap.
+	measure 'Headline Peak Hour' =
+			VAR _h = MAXX ( TOPN ( 1, VALUES ( agg_trips_zone_hour[pickup_hour] ), [Trips] ), agg_trips_zone_hour[pickup_hour] )
+			VAR _d = MAXX ( TOPN ( 1, VALUES ( dim_date[day_name] ), [Trips] ), dim_date[day_name] )
+			RETURN "Demand peaks at " & FORMAT ( _h, "00" ) & ":00; " & _d & " is the busiest day"
+		displayFolder: 9 Narrative
+		lineageTag: 147ab516-86db-4324-a9f6-4042cefcbefd
+
+	/// Takeaway for the demand page.
+	measure 'So What Demand' =
+			VAR _mh = DIVIDE ( CALCULATE ( [Trips], dim_zone[borough] = "Manhattan" ), CALCULATE ( [Trips], REMOVEFILTERS ( dim_zone ) ) )
+			RETURN "So what: Manhattan is " & FORMAT ( _mh, "0%" ) & " of pickups. Position cars in the top zones before the evening peak."
+		displayFolder: 9 Narrative
+		lineageTag: efd68dea-fedd-4024-832d-b0bb466e79f3
+
+	/// Dynamic title for the revenue per trip trend.
+	measure 'Headline Revenue' = "Revenue per trip " & FORMAT ( [Revenue per Trip], "$0.00" ) & "; card tips average " & FORMAT ( [Card Tip % of Fare], "0.0%" ) & " of fare"
+		displayFolder: 9 Narrative
+		lineageTag: 6acd9502-f74f-44e4-8ff9-7c60e2bf8298
+
+	/// Takeaway for the revenue page.
+	measure 'So What Revenue' =
+			VAR _air = CALCULATE ( [Revenue per Trip], agg_trips_zone_hour[is_airport_trip] = TRUE () )
+			VAR _city = CALCULATE ( [Revenue per Trip], agg_trips_zone_hour[is_airport_trip] = FALSE () )
+			RETURN "So what: an airport trip earns " & FORMAT ( _air, "$0" ) & " vs " & FORMAT ( _city, "$0" ) & " in the city. Corporate billing adds " & FORMAT ( [Billed Revenue], "$#,0" ) & " (synthetic SAP)."
+		displayFolder: 9 Narrative
+		lineageTag: a891818c-af60-42bd-b114-57f7f0a574b2
+
+	/// Dynamic title for the speed by hour chart.
+	measure 'Headline Operations' =
+			VAR _t = ADDCOLUMNS ( VALUES ( agg_trips_zone_hour[pickup_hour] ), "@s", [Avg Speed (mph)] )
+			VAR _slow = TOPN ( 1, _t, [@s], ASC )
+			VAR _fast = TOPN ( 1, _t, [@s], DESC )
+			RETURN "Speed falls to " & FORMAT ( MAXX ( _slow, [@s] ), "0.0" ) & " mph at " & FORMAT ( MAXX ( _slow, agg_trips_zone_hour[pickup_hour] ), "00" ) & ":00, against " & FORMAT ( MAXX ( _fast, [@s] ), "0.0" ) & " mph at " & FORMAT ( MAXX ( _fast, agg_trips_zone_hour[pickup_hour] ), "00" ) & ":00"
+		displayFolder: 9 Narrative
+		lineageTag: f6e51e2f-66bf-4187-b42a-0a88776ba6d1
+
+	/// Takeaway for the operations page.
+	measure 'So What Operations' =
+			VAR _t = ADDCOLUMNS ( VALUES ( agg_trips_zone_hour[pickup_hour] ), "@r", [Revenue per Driving Hour] )
+			VAR _best = TOPN ( 1, _t, [@r], DESC )
+			RETURN "So what: earnings per driving hour peak at " & FORMAT ( MAXX ( _best, [@r] ), "$0" ) & " around " & FORMAT ( MAXX ( _best, agg_trips_zone_hour[pickup_hour] ), "00" ) & ":00. Schedule shifts by earnings, not trip counts."
+		displayFolder: 9 Narrative
+		lineageTag: 1b54645a-7903-480b-b1bb-ade0812b4a79
+
+	/// Dynamic title for the data quality trend.
+	measure 'Headline Data Quality' = FORMAT ( [Valid %], "0.00%" ) & " of " & FORMAT ( [Rows Loaded], "#,0" ) & " loaded trips pass every rule; " & FORMAT ( [Months OK], "0" ) & " of " & FORMAT ( [Months Loaded], "0" ) & " monthly loads reconcile"
+		displayFolder: 9 Narrative
+		lineageTag: 20d81630-1431-43ce-9413-1090d65e0a68
+
+	/// Takeaway for the data quality page.
+	measure 'So What Data Quality' =
+			VAR _f = MAXX ( TOPN ( 1, VALUES ( rpt_dq_flags_month[flag] ), [Rows Flagged] ), rpt_dq_flags_month[flag] )
+			RETURN "So what: top issue is " & _f & ". Failing rows stay in Silver for audit. Last load " & FORMAT ( [Last Load], "yyyy-mm-dd hh:nn" ) & " UTC."
+		displayFolder: 9 Narrative
+		lineageTag: 585c9964-81b3-4dad-9afe-6e20324d534c
+
+	/// Dynamic title for the zone drillthrough page.
+	measure 'Headline Zone Detail' =
+			VAR _z = SELECTEDVALUE ( dim_zone[zone], "Selected zones" )
+			RETURN _z & ": " & FORMAT ( [Trips], "#,0" ) & " trips, " & FORMAT ( [Revenue per Trip], "$0.00" ) & " per trip, " & FORMAT ( [Airport Share], "0%" ) & " airport"
+		displayFolder: 9 Narrative
+		lineageTag: 0a6f7050-cfbd-4e9a-ba8a-389718f20e30
+
+	/// Heatmap cell colour: five steps relative to the busiest hour and weekday in the current filters.
+	measure 'Heat Colour' =
+			VAR _v = [Trips]
+			VAR _max =
+			    MAXX (
+			        CROSSJOIN ( ALLSELECTED ( dim_date[day_name] ), ALLSELECTED ( agg_trips_zone_hour[pickup_hour] ) ),
+			        [Trips]
+			    )
+			VAR _r = DIVIDE ( _v, _max )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( _v ), "#FFFFFF",
+			        _r >= 0.8, "#1F4E79",
+			        _r >= 0.6, "#3A6C99",
+			        _r >= 0.4, "#6E95BA",
+			        _r >= 0.2, "#A9C1D9",
+			        "#E3ECF5"
+			    )
+		isHidden
+		displayFolder: 9 Narrative
+		lineageTag: 50c97c7c-3b7b-4d2a-9eea-36c8a9780aa3
+
+	column placeholder
+		isHidden
+		lineageTag: a0c12a70-3076-468a-82d2-c8074671dabc
 		summarizeBy: none
-		isDataTypeInferred
 		sourceColumn: [placeholder]
 
 	partition _Measures = calculated

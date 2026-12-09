@@ -1,4 +1,5 @@
 table 'Time Calc'
+	lineageTag: 862aa4f7-82fe-42c2-a508-3176d1586218
 
 	/// Time intelligence applied to any measure: current, prior year, change and year to date.
 	calculationGroup
@@ -28,6 +29,7 @@ table 'Time Calc'
 
 	column 'Time Calc'
 		dataType: string
+		lineageTag: dd8e0b3b-5d0d-4f49-a950-531bc7053c16
 		summarizeBy: none
 		sourceColumn: Name
 		sortByColumn: Ordinal
@@ -35,6 +37,7 @@ table 'Time Calc'
 	column Ordinal
 		dataType: int64
 		isHidden
+		lineageTag: 30d390c0-2a33-4535-97f0-6ca3edc1ed22
 		summarizeBy: none
 		sourceColumn: Ordinal
 

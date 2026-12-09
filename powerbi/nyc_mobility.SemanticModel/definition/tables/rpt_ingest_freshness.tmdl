@@ -19,18 +19,18 @@ table rpt_ingest_freshness
 
 	column rows_source
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: b3d7991a-41fe-4d2d-9359-81fb477ca059
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: rows_source
 
 		annotation SummarizationSetBy = Automatic
 
 	column rows_written
 		dataType: int64
-		formatString: 0
+		formatString: #,0
 		lineageTag: 7dbd0dc0-1695-41e4-9f29-fe970bd761bc
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: rows_written
 
 		annotation SummarizationSetBy = Automatic
@@ -45,8 +45,9 @@ table rpt_ingest_freshness
 
 	column seconds
 		dataType: double
+		formatString: #,0
 		lineageTag: ab2d7860-8620-48c4-96df-4c9c00c4aa7f
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: seconds
 
 		annotation SummarizationSetBy = Automatic

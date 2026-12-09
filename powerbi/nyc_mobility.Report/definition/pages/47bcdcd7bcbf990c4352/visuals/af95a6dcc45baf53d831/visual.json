@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "af95a6dcc45baf53d831",
+  "position": {
+    "x": 25.288753799392097,
+    "y": 491.1854103343465,
+    "z": 8000,
+    "height": 176,
+    "width": 1232,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rpt_ingest_freshness"
+                    }
+                  },
+                  "Property": "service"
+                }
+              },
+              "queryRef": "rpt_ingest_freshness.service",
+              "nativeQueryRef": "service",
+              "displayName": "Service"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rpt_ingest_freshness"
+                    }
+                  },
+                  "Property": "year_month"
+                }
+              },
+              "queryRef": "rpt_ingest_freshness.year_month",
+              "nativeQueryRef": "year_month",
+              "displayName": "Month"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rpt_ingest_freshness"
+                    }
+                  },
+                  "Property": "rows_source"
+                }
+              },
+              "queryRef": "rpt_ingest_freshness.rows_source",
+              "nativeQueryRef": "rows_source",
+              "displayName": "Source rows"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rpt_ingest_freshness"
+                    }
+                  },
+                  "Property": "rows_written"
+                }
+              },
+              "queryRef": "rpt_ingest_freshness.rows_written",
+              "nativeQueryRef": "rows_written",
+              "displayName": "Rows written"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rpt_ingest_freshness"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "rpt_ingest_freshness.status",
+              "nativeQueryRef": "status",
+              "displayName": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rpt_ingest_freshness"
+                    }
+                  },
+                  "Property": "seconds"
+                }
+              },
+              "queryRef": "rpt_ingest_freshness.seconds",
+              "nativeQueryRef": "seconds",
+              "displayName": "Load seconds"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "rpt_ingest_freshness"
+                    }
+                  },
+                  "Property": "ingested_at"
+                }
+              },
+              "queryRef": "rpt_ingest_freshness.ingested_at",
+              "nativeQueryRef": "ingested_at",
+              "displayName": "Loaded at (UTC)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Load log: source rows vs rows written, per month'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

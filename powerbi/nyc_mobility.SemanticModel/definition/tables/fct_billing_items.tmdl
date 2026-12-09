@@ -66,7 +66,7 @@ table fct_billing_items
 		annotation SummarizationSetBy = Automatic
 
 	column net_amount
-		dataType: decimal
+		dataType: double
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		lineageTag: 30907212-8a2f-480c-9d2c-f8ff3ce9ad04
 		summarizeBy: sum

@@ -50,7 +50,7 @@ table agg_trips_zone_hour
 
 	column is_airport_trip
 		dataType: boolean
-		formatString: """TRUE"";""TRUE"";""FALSE"""
+		formatString: """Airport"";""Airport"";""City"""
 		lineageTag: c3ccc9c5-2710-4ba2-a188-06c23d43c7e8
 		summarizeBy: none
 		sourceColumn: is_airport_trip
@@ -105,7 +105,7 @@ table agg_trips_zone_hour
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column fare_amount
-		dataType: decimal
+		dataType: double
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		lineageTag: 7575affb-a147-49d8-a76a-35b1c6f07850
 		summarizeBy: sum
@@ -116,7 +116,7 @@ table agg_trips_zone_hour
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column tip_amount
-		dataType: decimal
+		dataType: double
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		lineageTag: 3cd5a7e9-6540-4264-a76e-5bcd11574865
 		summarizeBy: sum
@@ -127,7 +127,7 @@ table agg_trips_zone_hour
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column total_amount
-		dataType: decimal
+		dataType: double
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		lineageTag: af042287-d8ff-4cf7-ac94-e988da897ec0
 		summarizeBy: sum
