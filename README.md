@@ -16,6 +16,23 @@ Fleet operations analytics on **80.9 million NYC taxi trips** (2023-2024), built
 - What do corporate accounts generate, and does SAP billing match the trips behind it?
 - How trustworthy is the data, and what was excluded and why?
 
+## The dashboard
+
+![Executive overview](docs/dashboard/01_executive.png)
+
+Six pages, each answering one business question and ending with a "so what". Every chart title is a DAX measure that states the finding for the current filters. Full PDF: [nyc_mobility_dashboard.pdf](docs/dashboard/nyc_mobility_dashboard.pdf).
+
+| Page | Question | Finding (2023-2024, all services) |
+|---|---|---|
+| [Executive overview](docs/dashboard/01_executive.png) | Is the business growing, and where does the money come from? | 2024 trips +6.3% vs 2023, revenue per trip -0.9%. Airports are 10.6% of trips but 28.9% of revenue. |
+| [Demand and zones](docs/dashboard/02_demand.png) | Where and when do people take taxis? | JFK Airport is the busiest pickup zone; the top 10 zones carry 38% of trips; Manhattan is 88% of pickups; demand peaks at 18:00. |
+| [Revenue and pricing](docs/dashboard/03_revenue.png) | What does a trip earn, and which segments pay more? | $28.70 per trip; an airport trip earns $78 vs $23 in the city; card tips average 22.2% of fare; Flex Fare is 6.0% of trips. |
+| [Operations and utilisation](docs/dashboard/04_operations.png) | How fast do cars move, and when is driving time worth most? | Speed falls to 10.1 mph at 17:00 vs 21.9 mph at 05:00; revenue per driving hour peaks at $134 around 05:00. |
+| [Data quality and freshness](docs/dashboard/05_data_quality.png) | Can the numbers be trusted? | 96.72% of 80.9M loaded trips pass every rule; 48 of 48 monthly loads reconcile source to target; the top issue is zero distance. |
+| [How to read this dashboard](docs/dashboard/06_how_to_read.png) | Definitions and navigation | |
+
+A hidden **Zone detail** page is reached by right-click, Drill through, on any zone.
+
 ## Architecture
 
 ```mermaid
@@ -26,7 +43,7 @@ flowchart LR
   L -->|Auto Loader / full reload| B
   B --> S[Silver Delta<br/>trips: DQ flags, MERGE incremental<br/>vendors: SCD Type 2]
   S --> G[Gold dbt<br/>star schema, 32 tests]
-  G --> PBI[Power BI<br/>in progress]
+  G --> PBI[Power BI<br/>import star schema, 6 pages]
 ```
 
 Orchestration: **Dagster** (on-prem) extracts SQL Server, then triggers the **Databricks job** (8 tasks: 5 Bronze loads in parallel, 2 Silver, dbt Gold).
@@ -67,6 +84,13 @@ Orchestration: **Dagster** (on-prem) extracts SQL Server, then triggers the **Da
 - dbt staging converts SAP formats; Gold adds `dim_customer`, `dim_material`, `fct_billing_items`.
 - Tests prove every invoice header equals its items, and **SAP billing equals the corporate trips it was billed from, to the cent** ($71,543,629.15, 2,904,075 trips).
 
+**Power BI (PBIP in Git)**
+- Saved as a Power BI Project: the semantic model is TMDL and the report is PBIR JSON, so every change is reviewable in a diff.
+- Import-mode star schema on the Gold layer: `agg_trips_zone_hour` (5.5M rows) with date, zone and payment type dimensions; SAP billing fact with customer, material and date; DQ and freshness report tables. Six single-direction relationships, auto date/time off, `dim_date` marked as the date table.
+- `_Measures` table with 40+ measures in display folders, each with a description; implicit measures disabled; a `Time Calc` calculation group (Current, PY, YoY, YoY %, YTD).
+- Narrative measures write the chart titles and takeaways, so the text stays true when filters change.
+- Performance Analyzer (all visuals on two pages): slowest visual 290 ms, median 203 ms, no DAX query above 15 ms. The 5.5M-row aggregate instead of the 78M-row fact is what keeps it fast.
+
 **Orchestration, CI, docs**
 - Databricks Asset Bundle defines the job as code; monthly schedule (paused).
 - Dagster assets: `sqlserver_snapshots` → `lakehouse_refresh` (triggers the job, fails on any non-success).
@@ -103,6 +127,8 @@ Orchestration: **Dagster** (on-prem) extracts SQL Server, then triggers the **Da
 - `scripts/` SQL Server extract
 - `orchestration/` Dagster definitions
 - `sap/` SAP SD extract simulator
+- `powerbi/` Power BI project (TMDL semantic model, PBIR report)
+- `docs/dashboard/` dashboard PDF, page images, Performance Analyzer export
 - `databricks.yml` Databricks Asset Bundle (job definition)
 - `.github/workflows/` CI and docs publishing
 
@@ -112,7 +138,11 @@ Orchestration: **Dagster** (on-prem) extracts SQL Server, then triggers the **Da
 3. Run `databricks/00_setup.sql` once. Deploy SQL Server objects: `sqlserver/00` (on-prem only), then `01` and `02` with `sqlcmd -d <database> -i <file>`.
 4. Initial history: run `10_bronze_ingest` with `start_month=2023-01`, `end_month=2024-12` for each service; run `sap/generate_sap_extract` once.
 5. `databricks bundle deploy`, then either `databricks bundle run nyc_mobility_pipeline` or `dagster dev -f orchestration/dagster_pipeline.py` and materialize all.
+6. Open `powerbi/nyc_mobility.pbip` in Power BI Desktop, enter a Databricks personal access token when asked, and Refresh.
 
-## Status
-- **Done:** Bronze, Silver, Gold, SQL Server and Azure SQL, SCD2, SAP-style billing, orchestration (Workflows and Dagster), CI, docs.
-- **In progress:** Power BI dashboard.
+## Handover notes
+- **Refresh:** the Databricks job runs monthly (schedule paused in this demo). After it succeeds, refresh the Power BI model; the Data quality page shows the last load time and whether every month reconciled.
+- **Adding a month:** run the job with `start_month` and `end_month` set to that month. Loads are idempotent, so a rerun replaces the month instead of duplicating it.
+- **Changing a rule:** data quality rules live in `databricks/20_silver_trips.py`; the reconciliation tests in `dbt/tests/` fail if Gold stops matching Silver.
+- **Known limits:** idle time between trips is not in TLC data, so utilisation is measured per driving hour, not per shift. Cash tips are not recorded. Corporate billing is synthetic.
+- **Not included:** row-level security (no real audience to secure), a published Power BI service workspace, mobile layout, bookmarks and field parameters.
